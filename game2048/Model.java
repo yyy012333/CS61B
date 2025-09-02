@@ -6,6 +6,7 @@ import java.util.Observable;
 
 /** The state of a game of 2048.
  *  @author TODO: YOUR NAME HERE
+ *  Jimmy OuYang
  */
 public class Model extends Observable {
     /** Current contents of the board. */
@@ -106,6 +107,8 @@ public class Model extends Observable {
      *    value, then the leading two tiles in the direction of motion merge,
      *    and the trailing tile does not.
      * */
+
+
     public boolean tilt(Side side) {
         boolean changed;
         changed = false;
@@ -113,6 +116,45 @@ public class Model extends Observable {
         // TODO: Modify this.board (and perhaps this.score) to account
         // for the tilt to the Side SIDE. If the board changed, set the
         // changed local variable to true.
+        this.board.setViewingPerspective(side);
+        for(int c=0;c<this.board.size();c++){
+            boolean []is_merged=new boolean[this.board.size()];
+            for(int r=this.board.size()-2;r>=0;r--){
+                int move_po=r;
+                Tile t=tile(c,r);
+                if(t!=null) {
+                    for (int k = r+1; k < this.board.size(); k++) {
+                        if (this.board.tile(c, k) == null) {
+                            move_po = k;
+                            changed = true;
+                            continue;
+                        } else if (this.board.tile(c, k).value() == this.board.tile(c, r).value()) {
+                            move_po = k;
+                            if(is_merged[move_po]==false){
+                                changed = true;
+                                score+=2*this.board.tile(c,k).value();
+                                is_merged[move_po]=true;
+                            }
+                            else{
+                                move_po = k - 1;
+                                changed = true;
+                            }
+                            break;
+                        } else {
+                            move_po = k - 1;
+                            changed = true;
+                            break;
+                        }
+                    }
+
+
+                    this.board.move(c, move_po, t);
+
+                }
+            }
+
+        }
+        this.board.setViewingPerspective(Side.NORTH);
 
         checkGameOver();
         if (changed) {
@@ -138,6 +180,13 @@ public class Model extends Observable {
      * */
     public static boolean emptySpaceExists(Board b) {
         // TODO: Fill in this function.
+        for(int i=0;i<b.size();i++){
+            for(int j=0;j<b.size();j++){
+                if(b.tile(i,j)==null){
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
@@ -148,6 +197,14 @@ public class Model extends Observable {
      */
     public static boolean maxTileExists(Board b) {
         // TODO: Fill in this function.
+        for(int i=0;i<b.size();i++){
+            for(int j=0;j<b.size();j++){
+                if(b.tile(i,j)==null){continue;}
+                if(b.tile(i,j).value()==MAX_PIECE){
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
@@ -159,6 +216,24 @@ public class Model extends Observable {
      */
     public static boolean atLeastOneMoveExists(Board b) {
         // TODO: Fill in this function.
+        if(emptySpaceExists(b)){
+            return true;
+        }
+    for(int i=0;i<b.size();i++){
+        for(int j=0;j<b.size()-1;j++){
+            if(b.tile(i,j).value()==b.tile(i,j+1).value()){
+            return true;
+             }
+         }
+    }
+
+        for(int j=0;j<b.size();j++){
+            for(int i=0;i<b.size()-1;i++){
+                if(b.tile(i,j).value()==b.tile(i+1,j).value()){
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
@@ -200,4 +275,5 @@ public class Model extends Observable {
     public int hashCode() {
         return toString().hashCode();
     }
+
 }
